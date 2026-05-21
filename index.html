@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Первые продажи через 7-14 дней</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --accent: #FFE600;
+    --accent2: #e6cf00;
+    --text: #f2f2f2;
+    --muted: #666;
+    --border: rgba(255,255,255,0.07);
+    --radius: 14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .quiz-wrap { width: 100%; max-width: 540px; }
+
+  .screen { display: none; animation: fadeUp .3s ease forwards; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  .step-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    letter-spacing: .14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(24px, 6vw, 36px);
+    font-weight: 900;
+    line-height: 1.12;
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--accent); }
+
+  h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(17px, 4vw, 22px);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 22px;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 28px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-txt {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .perks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
+  .perk {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .perk-ico {
+    font-size: 18px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .perk strong { color: var(--text); }
+
+  .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 24px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    transition: border-color .2s, background .2s;
+    user-select: none;
+  }
+  .option:hover { border-color: rgba(255,230,0,.35); background: var(--surface2); }
+  .option.selected { border-color: var(--accent); background: rgba(255,230,0,.06); }
+
+  .option-dot {
+    width: 20px; height: 20px; min-width: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s, background .2s;
+  }
+  .option.selected .option-dot { border-color: var(--accent); background: var(--accent); }
+  .option.selected .option-dot::after {
+    content: ''; width: 8px; height: 8px; background: #000; border-radius: 50%;
+  }
+  .option strong { color: var(--text); }
+
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; letter-spacing: .04em; }
+  .input-group input[type="text"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input[type="text"]:focus { border-color: var(--accent); }
+  .input-group input[type="text"]::placeholder { color: var(--muted); }
+
+  .checkbox-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-wrap input { display: none; }
+  .checkbox-box {
+    width: 20px; height: 20px; min-width: 20px;
+    border: 2px solid var(--muted);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: .2s;
+    margin-top: -2px;
+  }
+  .checkbox-wrap input:checked + .checkbox-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .checkbox-wrap input:checked + .checkbox-box::after {
+    content: '✓';
+    color: #000;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .checkbox-txt {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .btn {
+    display: block; width: 100%;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px; font-weight: 700;
+    padding: 18px 24px;
+    border-radius: var(--radius);
+    border: none; cursor: pointer; text-align: center;
+    transition: background .2s, transform .15s, opacity .2s;
+    letter-spacing: .02em;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent2); transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: .3; cursor: not-allowed; transform: none; }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: none; color: var(--muted);
+    font-family: 'Manrope', sans-serif; font-size: 13px;
+    cursor: pointer; padding: 0; margin-bottom: 24px;
+    transition: color .2s;
+  }
+  .back-btn:hover { color: var(--text); }
+
+  .guarantee {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,230,0,.05);
+    border: 1px solid rgba(255,230,0,.15);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 14px;
+    line-height: 1.4;
+  }
+  .guarantee span { font-size: 20px; }
+
+  .thank-icon {
+    width: 68px; height: 68px;
+    background: var(--accent);
+    color: #000; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin-bottom: 24px;
+  }
+  .what-next {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px; margin-top: 24px;
+  }
+  .what-next-title {
+    font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 14px; font-weight: 700;
+  }
+  .what-next ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .what-next li {
+    font-size: 14px; color: var(--text);
+    padding-left: 20px; position: relative; line-height: 1.5;
+  }
+  .what-next li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="quiz-wrap">
+
+  <!-- ЭКРАН 0 — ВХОД -->
+  <div class="screen active" id="s0">
+    <div class="step-label">Бесплатный разбор</div>
+    <h1><span>Первые продажи</span> через 7-14 дней</h1>
+    <p class="sub">Ответь на 4 вопроса — получишь конкретный план как это сделать.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">7–14</div>
+        <div class="stat-txt">дней подготовки к продаже</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">50+</div>
+        <div class="stat-txt">готовых фраз</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2–3</div>
+        <div class="stat-txt">недели обучение</div>
+      </div>
+    </div>
+
+    <div class="perks">
+      <div class="perk"><div class="perk-ico">🎯</div><div><strong>50+ готовых фраз</strong> на возражения. Слышишь «дорого» — знаешь что ответить. Слышишь «я подумаю» — и на всё остальное.</div></div>
+      <div class="perk"><div class="perk-ico">🍂</div><div><strong>Перестаешь паниковать на звонках.</strong> Начинаешь говорить уверенно.</div></div>
+    </div>
+
+    <button class="btn" onclick="goTo(1)">Получить бесплатный разбор →</button>
+    <div class="guarantee"><span>🔒</span><div>Только разбор твоей ситуации. Никакого спама. Никаких курсов в приватных сообщениях.</div></div>
+  </div>
+
+  <!-- ВОПРОС 1 -->
+  <div class="screen" id="s1">
+    <button class="back-btn" onclick="goTo(0)">← Назад</button>
+    <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+    <div class="step-label">Шаг 1 из 4</div>
+    <h2>Что прямо сейчас твоя главная проблема?</h2>
+
+    <div class="options" id="q1">
+      <div class="option" onclick="pick(this, 'q1', 'next1')"><div class="option-dot"></div><div><strong>Нулевой опыт.</strong> Хочу заработать, но не знаю даже с чего начать.</div></div>
+      <div class="option" onclick="pick(this, 'q1', 'next1')"><div class="option-dot"></div><div><strong>Пробовал, не получилось.</strong> Звонил несколько раз, получал отказы и забросил.</div></div>
+      <div class="option" onclick="pick(this, 'q1', 'next1')"><div class="option-dot"></div><div><strong>Боюсь звонить.</strong> Теряюсь в разговоре, не знаю что ответить клиенту.</div></div>
+    </div>
+    
+    <button class="btn" id="next1" disabled onclick="goTo(2)">Далее →</button>
+  </div>
+
+  <!-- ВОПРОС 2 -->
+  <div class="screen" id="s2">
+    <button class="back-btn" onclick="goTo(1)">← Назад</button>
+    <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    <div class="step-label">Шаг 2 из 4</div>
+    <h2>Сколько времени ты готов уделять работе в день?</h2>
+
+    <div class="options" id="q2">
+      <div class="option" onclick="pick(this, 'q2', 'next2')"><div class="option-dot"></div><div><strong>1-2 часа.</strong> Хочу совмещать с учебой или основной работой.</div></div>
+      <div class="option" onclick="pick(this, 'q2', 'next2')"><div class="option-dot"></div><div><strong>3-4 часа.</strong> Готов плотно заняться во второй половине дня.</div></div>
+      <div class="option" onclick="pick(this, 'q2', 'next2')"><div class="option-dot"></div><div><strong>Полный день.</strong> Ищу основной и стабильный источник дохода.</div></div>
+    </div>
+    
+    <button class="btn" id="next2" disabled onclick="goTo(3)">Далее →</button>
+  </div>
+
+  <!-- ВОПРОС 3 -->
+  <div class="screen" id="s3">
+    <button class="back-btn" onclick="goTo(2)">← Назад</button>
+    <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+    <div class="step-label">Шаг 3 из 4</div>
+    <h2>Был ли у тебя опыт общения с клиентами?</h2>
+
+    <div class="options" id="q3">
+      <div class="option" onclick="pick(this, 'q3', 'next3')"><div class="option-dot"></div><div><strong>Да, был.</strong> Работал в продажах или поддержке.</div></div>
+      <div class="option" onclick="pick(this, 'q3', 'next3')"><div class="option-dot"></div><div><strong>Немного.</strong> Общался по работе, но впрямую ничего не продавал.</div></div>
+      <div class="option" onclick="pick(this, 'q3', 'next3')"><div class="option-dot"></div><div><strong>Вообще нет.</strong> Это будет мой первый подобный опыт.</div></div>
+    </div>
+    
+    <button class="btn" id="next3" disabled onclick="goTo(4)">Далее →</button>
+  </div>
+
+  <!-- ВОПРОС 4 -->
+  <div class="screen" id="s4">
+    <button class="back-btn" onclick="goTo(3)">← Назад</button>
+    <div class="progress-bar"><div class="progress-fill" style="width:95%"></div></div>
+    <div class="step-label">Шаг 4 из 4</div>
+    <h2>В какой нише тебе было бы интереснее продавать?</h2>
+
+    <div class="options" id="q4">
+      <div class="option" onclick="pick(this, 'q4', 'next4')"><div class="option-dot"></div><div><strong>Услуги (B2B).</strong> Маркетинг, сайты, дизайн для бизнеса.</div></div>
+      <div class="option" onclick="pick(this, 'q4', 'next4')"><div class="option-dot"></div><div><strong>Инфобизнес.</strong> Курсы, наставничество, обучение.</div></div>
+      <div class="option" onclick="pick(this, 'q4', 'next4')"><div class="option-dot"></div><div><strong>Без разницы.</strong> Главное — чтобы был понятный алгоритм продаж.</div></div>
+    </div>
+    
+    <button class="btn" id="next4" disabled onclick="goTo(5)">Последний шаг →</button>
+  </div>
+
+  <!-- ФОРМА КОНТАКТОВ С ЧЕКБОКСОМ -->
+  <div class="screen" id="s5">
+    <button class="back-btn" onclick="goTo(4)">← Назад</button>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="step-label">Финал</div>
+    <h2>Куда отправить твой персональный план разбора?</h2>
+    <p class="sub">Оставь свои данные, и я лично свяжусь с тобой в Telegram.</p>
+
+    <div class="input-group">
+      <label>Твоё имя</label>
+      <input type="text" id="userName" placeholder="Например, Максим" oninput="checkForm()">
+    </div>
+    <div class="input-group">
+      <label>Твой Telegram (@username)</label>
+      <input type="text" id="userContact" placeholder="@username" oninput="checkForm()">
+    </div>
+
+    <label class="checkbox-wrap">
+      <input type="checkbox" id="consentCb" onchange="checkForm()">
+      <div class="checkbox-box"></div>
+      <div class="checkbox-txt">Я соглашаюсь с политикой конфиденциальности и даю согласие на обработку персональных данных.</div>
+    </label>
+
+    <button class="btn" id="submitBtn" disabled onclick="submitForm()">Получить разбор</button>
+  </div>
+
+  <!-- ЭКРАН БЛАГОДАРНОСТИ -->
+  <div class="screen" id="s6">
+    <div class="thank-icon">🤘</div>
+    <h1>Заявка <span>принята</span>!</h1>
+    <p class="sub">Я уже получил твои ответы. Скоро напишу тебе по указанным контактам, чтобы договориться о времени разбора.</p>
+    
+    <div class="what-next">
+      <div class="what-next-title">Что будет дальше:</div>
+      <ul>
+        <li>Я напишу тебе в Telegram</li>
+        <li>Мы согласуем удобное время</li>
+        <li>Сделаем созвон на 15 минут</li>
+        <li>Ты получишь пошаговый план действий</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let answers = {};
+
+  // Функция переключения экранов
+  function goTo(stepNum) {
+    document.querySelectorAll('.screen').forEach(screen => {
+      screen.classList.remove('active');
+    });
+    document.getElementById('s' + stepNum).classList.add('active');
+  }
+
+  // Функция выбора варианта ответа
+  function pick(element, questionId, nextBtnId) {
+    const options = element.parentElement.querySelectorAll('.option');
+    options.forEach(opt => opt.classList.remove('selected'));
+    
+    element.classList.add('selected');
+    
+    // Запоминаем ответ (берем текст из тега <strong>)
+    answers[questionId] = element.querySelector('strong').innerText;
+
+    document.getElementById(nextBtnId).disabled = false;
+  }
+
+  // Проверка заполненности формы
+  function checkForm() {
+    const name = document.getElementById('userName').value.trim();
+    const contact = document.getElementById('userContact').value.trim();
+    const consent = document.getElementById('consentCb').checked;
+    const btn = document.getElementById('submitBtn');
+    
+    if (name !== '' && contact !== '' && consent) {
+      btn.disabled = false;
+    } else {
+      btn.disabled = true;
+    }
+  }
+
+  // Отправка формы в Telegram
+  function submitForm() {
+    const btn = document.getElementById('submitBtn');
+    btn.innerText = 'Отправка...';
+    btn.disabled = true;
+
+    answers['name'] = document.getElementById('userName').value.trim();
+    answers['contact'] = document.getElementById('userContact').value.trim();
+    
+    // Формируем красивое сообщение для Telegram бота
+    const message = `
+🔥 *Новая заявка с квиза!*
+
+👤 *Имя:* ${answers['name']}
+✈️ *Telegram:* ${answers['contact']}
+
+*Ответы:*
+1️⃣ *Проблема:* ${answers['q1'] || 'Не указано'}
+2️⃣ *Время:* ${answers['q2'] || 'Не указано'}
+3️⃣ *Опыт:* ${answers['q3'] || 'Не указано'}
+4️⃣ *Ниша:* ${answers['q4'] || 'Не указано'}
+    `;
+
+    // Твои данные от бота
+    const token = '8454346312:AAG2vjhP6B9EWTabwATZ9E_DABNUa7oolfM';
+    const chatId = '2006021576';
+    const url = `https://api.telegram.org/bot${token}/sendMessage`;
+
+    // Отправляем запрос
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: 'Markdown'
+      })
+    })
+    .then(response => {
+      if (response.ok) {
+        goTo(6); // Переходим на экран "Спасибо"
+      } else {
+        alert('Ошибка при отправке. Пожалуйста, попробуйте еще раз.');
+        btn.innerText = 'Получить разбор';
+        btn.disabled = false;
+      }
+    })
+    .catch(error => {
+      console.error('Ошибка:', error);
+      alert('Сбой сети. Проверьте интернет и попробуйте еще раз.');
+      btn.innerText = 'Получить разбор';
+      btn.disabled = false;
+    });
+  }
+</script>
+</body>
+</html>
